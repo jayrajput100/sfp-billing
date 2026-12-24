@@ -1,0 +1,892 @@
+<div class="page-content">
+  <header class="page-content-header">
+    <div class="tbl">
+      <div class="tbl-row">
+        <div class="tbl-cell col-lg-6">
+          <h4>All Orders</h4>
+        </div>
+        <div class="tbl-cell col-lg-6 right"> <a href="<?php echo base_url()."order/add"; ?>" class="header-button btn btn-inline btn-success"><i class="glyphicon glyphicon-plus-sign"></i> Add Order</a></div>
+      </div>
+    </div>
+  </header>
+  <div class="container-fluid">
+    <section class="card card-blue-fill">
+      <header class="card-header"> All Orders </header>
+      <div class="card-block">
+        <div class="table-responsive">
+          <table id="orderlist" class="display table table-bordered" cellspacing="0" width="100%">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Order Date</th>
+                <th>Hospital Name</th>
+                <th>Ward</th>
+                <th>Bed</th>
+                <th>Patient Name</th>
+                <th>Qty</th>
+                <th>Rent</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <thead class="filters">
+              <tr>
+                <td class="search">Order #</td>
+                <td class="search">Order Date</td>
+                <td class="search">Hospital Name</td>
+                <td class="search">Ward</td>
+                <td class="search">Bed</td>
+                <td class="search">Patient Name</td>
+                <td class="search">Total Qty</td>
+                <td class="search">Total Rent</td>
+                <td class="search">Order Status</td>
+                <td ></td>
+              </tr>
+            </thead>
+            <tbody>
+              <?php foreach ($order_list as $key => $order_row) { ?>
+              <tr>
+                <td>
+                  <form method="post" action="<?php echo base_url(); ?>order/view" target="_self" id="frm<?php echo $order_row['id']; ?>" >
+                    <input type="hidden" name="order_id" id="order_id" value="<?php echo $order_row['id']; ?>">
+                    <input type="hidden" name="hospital_id" id="hospital_id" value="<?php echo $order_row['hospital_id']; ?>">
+                    <input type="hidden" name="ward_id" id="ward_id" value="<?php echo $order_row['ward_id']; ?>">
+                    <a href="#" onclick="submit(<?php echo $order_row['id']; ?>)" target="_self"  id="submit_form"> #<?php echo $order_row['id']; ?></a>
+                  </form>
+                </td>
+                <td><?php echo $order_row['order_created_datetime']; ?></td>
+                <td><?php echo $order_row['hospital_name']; ?></td>
+                <td><?php echo $order_row['hospital_ward_name']; ?></td>
+                <td><?php echo $order_row['bed_name']; ?></td>
+                <td><?php echo $order_row['p_firstname']." ". $order_row['p_lastname'] ?></td>
+                <td  style="text-align:center;"><?php echo $order_row['total_qty']; ?></td>
+                <td  style="text-align:right;"><?php echo $this->fetchdataview->get_currency_format().$order_row['total_amount']; ?></td>
+                <td  class="nowrap" style="text-align:center;"><?php 
+                if($order_row['order_status']=="Pending") 
+                { 
+                  echo "<span class='label label-pink label-sm' > Pending </span>"; 
+                }  
+                else if($order_row['order_status']=="OnRoute") 
+                { 
+                  echo "<span class='label label-info label-sm' >On Route</span>"; 
+                } 
+                else if($order_row['order_status']=="OnRent") 
+                { 
+                  echo "<span class='label label-primary label-sm'>On Rent</span>"; 
+                } 
+                else if($order_row['order_status']=="Pickup" && $order_row['pickup_driver_id']=="0" ) 
+                { 
+                  echo "<span class='label label-grey label-sm' > Pickup </span>"; 
+                }
+                /*
+                else if($order_row['order_status']=="OnRent" && $order_row['faulty_status']=="1") 
+                { 
+                  echo "<span class='label label-primary label-sm'>OnRent</span>"; 
+                } 
+                else if($order_row['order_status']=="OnRent" && $order_row['faulty_status']=="0") 
+                { 
+                  echo "<span class='label label-primary label-sm'>OnRent</span>"; 
+                }
+                */
+                else if($order_row['order_status']=="OnPickup" && $order_row['pickup_driver_id']!="0") 
+                { 
+                  echo "<span class='label label-coral label-sm' > On Pickup</span>"; 
+                }
+                else if($order_row['order_status']=="Draft") 
+                { 
+                  echo "<span class='label label-danger label-sm' > Draft </span>"; 
+                }
+                else if($order_row['order_status']=="Completed") 
+                { 
+                  echo "<span class='label label-success label-sm' > Completed </span>"; 
+                }
+                
+                ?></td>
+                <td class="nowrap" style="text-align:center;">
+				<input type="hidden" name="delete_id_<?php echo $order_row['id']; ?>" id="delete_id_<?php echo $order_row['id']; ?>" value="<?php echo $order_row['id']; ?>">
+                  <div class="dropdown dropdown-typical"> <a class="dropdown-toggle actionbtn" id="dd-header-form-builder" data-target="#"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <span>Action</span> </a>
+                    <div class="dropdown-menu" aria-labelledby="dd-header-form-builder">
+                      <form method="post" action="<?php echo base_url(); ?>order/view" target="_self">
+                        <input type="hidden" name="order_id" id="order_id" value="<?php echo $order_row['id']; ?>">
+                        <input type="hidden" name="hospital_id" id="hospital_id" value="<?php echo $order_row['hospital_id']; ?>">
+                        <input type="hidden" name="ward_id" id="ward_id" value="<?php echo $order_row['ward_id']; ?>">
+                        <button class="dropdown-item" type="submit"><span class="glyphicon glyphicon-eye-open"></span> View Order</button>
+                      </form>
+                      <?php if($order_row['order_status']=="Pending") { ?>
+                      <form method="post" action="<?php echo base_url(); ?>order/update" target="_self">
+                        <input type="hidden" name="order_id" id="order_id" value="<?php echo $order_row['id']; ?>">
+                        <input type="hidden" name="hospital_id" id="hospital_id" value="<?php echo $order_row['hospital_id']; ?>">
+                        <input type="hidden" name="ward_id" id="ward_id" value="<?php echo $order_row['ward_id']; ?>">
+                        <button class="dropdown-item" ><span class="glyphicon glyphicon-pencil"></span> Edit Order</button>
+                      </form>
+                      <?php } ?>
+                      <?php if($order_row['order_status']=="Pending") { ?>
+                      <a class="dropdown-item" href="#"  data-toggle="modal" id="draft_<?php echo $order_row['id'] ?>"><span class="glyphicon glyphicon-remove-circle"></span> Draft Order</a>
+                      <?php } ?>
+                      <?php if($order_row['order_status']=="Pending" || $order_row['order_status']=="Pickup") { ?>
+                      <div class="dropdown-divider"></div>
+                      <a class="dropdown-item" href="#" data-toggle="modal" id="allocate_driver_url_<?php echo $order_row['id']; ?>" data-target="#allocate_driver_<?php echo $order_row['id']; ?>" ><span class="fa fa-automobile"></span> Allocate Driver</a>
+                      <?php } ?>
+                      <?php if($order_row['order_status']=="Pending" || $order_row['order_status']=="Draft") { ?>
+                      <div class="dropdown-divider"></div>
+                      <a class="dropdown-item swal-btn-warning" href="#" data-toggle="modal" id="delete_<?php echo $order_row['id'] ?>"><span class="glyphicon glyphicon-trash"></span> Delete Order</a>
+                      <?php } ?>
+                      <?php if($order_row['order_status']=="Draft") { ?>
+                      <a class="dropdown-item" href="#"  data-toggle="modal" id="publishorder_<?php echo $order_row['id'] ?>"><span class="glyphicon glyphicon-remove-circle"></span> Publish Order</a>
+                      <?php } ?>
+                      <?php if($order_row['order_status']=="OnRoute") { ?>
+                      <a class="dropdown-item" id="myBtn_<?php echo $order_row['id']; ?>" href="#" data-toggle="modal" data-target="#view<?php echo $order_row['id']; ?>"><span class="fa fa-automobile" onclick="initialize(<?php echo $order_row['id']; ?>);"></span> Driver Location</a>
+                      <?php } ?>
+                      <?php if($order_row['order_status']=="Completed" || $order_row['order_status']=="OnRent")  { ?>
+                      <a class="dropdown-item swal-btn-warning" href="../<?php echo $order_row['driver_agreement_pdf_file']; ?>" id="Get_Agreement_<?php echo $order_row['id'] ?>" target="_blank"> <span class="fa fa-file-text"></span> Aggrement </a>
+                      <?php } ?>
+                    </div>
+                  </div>
+                  
+                  <!-- The Modal For View Primary Category -->
+                  
+                  <div class="modal fade" id="view<?php echo $order_row['id']; ?>" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg" role="document">
+                      <div class="modal-content">
+                      
+                      
+                      <div class="modal-header" style="font-size: 20px;">
+                   
+                     <div class="row">
+          <div class="col-lg-4">
+           <span><i class="fa fa-hospital-o blue"></i> <?php echo $order_row['hospital_name']; ?> </span>
+          </div>
+             <div class="col-lg-4">
+          <span><i class="fa fa-car red"></i> <?php echo $order_row['driver_first_name']; ?> </span>
+          </div>
+           <div class="col-lg-4">
+          <span><i class="fa fa-location-arrow green"></i> <span id="distance<?php echo $order_row['id']; ?>"></span> </span>
+          </div>
+          
+          </div>
+          
+                    
+                  </div>
+                        
+                        <div class="modal-body">
+                          <div class="tab-content">
+                            <input type="hidden" id="ht_address<?php echo $order_row['id']; ?>" value="<?php echo $order_row['ht_address'] ?>" />
+                            <input type="hidden" id="dri_address<?php echo $order_row['id']; ?>" value="<?php echo $order_row['address'] ?>" />
+                            <input type="hidden" id="lat1_<?php echo $order_row['id']; ?>" value="" />
+                            <input type="hidden" id="lng1_<?php echo $order_row['id']; ?>" value="" />
+                            <input type="hidden" id="lat2_<?php echo $order_row['id']; ?>" value="" />
+                            <input type="hidden" id="lng2_<?php echo $order_row['id']; ?>" value="" />
+                            <div id="map-canvas<?php echo $order_row['id']; ?>"  class="map" style="width: 100%; height: 450px; padding:0;margin:0"></div>
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-rounded btn-default" data-dismiss="modal">Close</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <script type="text/javascript">
+                </script>
+                  <div class="modal fade" id="allocate_driver_<?php echo $order_row['id']; ?>" tabindex="-1"
+                       role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                      <div class="modal-content">
+                        <div class="modal-header">
+                          <button type="button" class="modal-close" data-dismiss="modal" aria-label="Close"> <i class="font-icon-close-2"></i> </button>
+                          <h4 class="modal-title" id="myModalLabel">Order Driver Allocate</h4>
+                        </div>
+                        <div class="modal-body">
+                          <form method="post" enctype="multipart-form/data">
+                            <div class="row">
+                            <div class="col-lg-12" style="margin-bottom:10px;">
+                              <div class="col-lg-4"> <b>Allocate Driver</b> </div>
+                              <div class="col-lg-8">
+                                <select id="driver_name_<?php echo $order_row['id']; ?>" name="driver_name_<?php echo $order_row['id']; ?>" class="form-control" style="width:100%;" >
+                                  <option  value="">--Select Driver--</option>
+                                  <?php foreach ($driver_data as $key=> $driver) { ?>
+                                  <option id="dvDistance_<?php echo $order_row['id']."_".$driver['id'] ?>" value="<?php echo $driver['id']; ?>"></option>
+                                  <?php } ?>
+                                </select>
+                              </div>
+                            </div>
+                          </form>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-rounded btn-default" data-dismiss="modal">Close</button>
+                          <button type="button"  name="update_<?php echo $order_row['id']; ?>" id="update_<?php echo $order_row['id']; ?>" class="btn btn-rounded btn-primary">Save Changes</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div></td>
+              </tr>
+              <?php } ?>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<?php $this->load->view('layout/admin_js.php'); ?>
+<script type="text/javascript">
+<?php foreach ($order_list as $key => $order_row) {  ?>
+//---Start-----------Publish-Order--------------------------------------
+$( document ).on( "click", "#publishorder_<?php echo $order_row['id']; ?>", function(e) {
+
+  swal(
+  {
+    title: "Are you sure?",
+    text: "want to Publish order!!",
+    type: "warning",
+    showCancelButton: true,
+    confirmButtonClass: "btn-success",
+    confirmButtonText: "Yes",
+    cancelButtonText: "No",
+    closeOnConfirm: false,
+    closeOnCancel: true
+  },
+  function(isConfirm) 
+  {
+    if (isConfirm) 
+    {
+      var order_id=$("#delete_id_<?php echo $order_row['id']; ?>").val();
+      
+      $.ajax(
+      {
+        url: "<?php echo base_url(); ?>Order_cntrl/Publish_Order",
+        type: "POST",
+        data: 
+        {
+          "order_id":order_id
+        },
+        success: function (data) 
+        { 
+          swal(
+          {
+            title: "Publish Order!",
+            text: "Your order is Published",
+            type: "success",
+            showConfirmButton: false,
+            timer: 1500
+          },
+          function(isConfirm) 
+          {
+            location.reload();
+          });
+        },
+        error:function()
+        {
+          alert("Error");
+        }
+      });
+    } 
+  });
+});
+//---End-----------Publish-Order--------------------------------------
+
+//--Start-------------Delete Order------------------------------------
+$( document ).on( "click", "#delete_<?php echo $order_row['id']; ?>", function(e) {
+
+  swal(
+  {
+    title: "Are you sure?",
+    text: "want to delete orders!!",
+    type: "warning",
+    showCancelButton: true,
+    confirmButtonClass: "btn-success",
+    confirmButtonText: "Yes",
+    cancelButtonText: "No",
+    closeOnConfirm: false,
+    closeOnCancel: true
+  },
+  function(isConfirm) 
+  {
+    if (isConfirm) 
+    {
+      var delete_id=$("#delete_id_<?php echo $order_row['id']; ?>").val();
+      $.ajax(
+      {
+        url: "<?php echo base_url(); ?>Order_cntrl/order_delete",
+        type: "POST",
+        data: 
+        {
+          "delete_id":delete_id
+        },
+        success: function (data) 
+        { 
+          swal(
+          {
+            title: "Deleted!",
+            text: "record is removed.",
+            type: "success",
+            showConfirmButton: false,
+            timer: 1500
+          },
+          function(isConfirm) 
+          {
+            location.reload();
+          });
+        },
+        error:function()
+        {
+          alert("Error");
+        }
+      });
+    } 
+  });
+});
+//--End-------------Delete Order------------------------------------
+//--Start-------------Draft Order------------------------------------
+$( document ).on( "click", "#draft_<?php echo $order_row['id']; ?>", function(e) {
+
+  swal(
+  {
+    title: "Are you sure?",
+    text: "want to Draft order!!",
+    type: "warning",
+    showCancelButton: true,
+    confirmButtonClass: "btn-success",
+    confirmButtonText: "Yes",
+    cancelButtonText: "No",
+    closeOnConfirm: false,
+    closeOnCancel: true
+  },
+  function(isConfirm) 
+  {
+    if (isConfirm) 
+    {
+      var delete_id=$("#delete_id_<?php echo $order_row['id']; ?>").val();
+      
+      $.ajax(
+      {
+        url: "<?php echo base_url(); ?>Order_cntrl/draft_order",
+        type: "POST",
+        data: 
+        {
+          "delete_id":delete_id
+        },
+        success: function (data) 
+        { 
+          swal(
+          {
+            title: "Draft Order!",
+            text: "Your order is Drafted",
+            type: "success",
+            showConfirmButton: false,
+            timer: 1500
+          },
+          function(isConfirm) 
+          {
+            location.reload();
+          });
+        },
+        error:function()
+        {
+          alert("Error");
+        }
+      });
+    } 
+  });
+});
+//--End-------------Draft Order------------------------------------
+
+//--Start--------------------- Google Map Place Location-----------------------
+$( document ).on( "click", "#allocate_driver_url_<?php echo $order_row['id']; ?>", function(e) {
+
+  <?php foreach ($driver_data as $key=> $driver) { ?>
+  var source = "<?php echo $driver['address']; ?>";
+  var destination = "<?php echo $order_row['ht_address']; ?>";
+
+  var directionsDisplay;
+  var directionsService = new google.maps.DirectionsService();
+           
+  //*********DISTANCE AND DURATION**********************//
+  var service = new google.maps.DistanceMatrixService();
+            
+  service.getDistanceMatrix(
+  {
+    origins: [source],
+    destinations: [destination],
+    travelMode: google.maps.TravelMode.DRIVING,
+    unitSystem: google.maps.UnitSystem.METRIC,
+    avoidHighways: false,
+    avoidTolls: false
+  }, 
+  function (response, status) 
+  {
+    if (status == google.maps.DistanceMatrixStatus.OK && response.rows[0].elements[0].status != "ZERO_RESULTS") 
+    {
+      var distance ="<?php echo $driver['driver_first_name']." ". $driver['driver_last_name']; ?>" + " (" + response.rows[0].elements[0].distance.text +", " + response.rows[0].elements[0].duration.text + ")";
+
+      $("#dvDistance_<?php echo $order_row['id']."_".$driver['id'] ?>").html(distance);
+    } 
+    /*
+    else 
+    {
+      alert("Unable to find the distance via road.");
+    }
+    */
+  });
+<?php } ?>
+});
+//--Start--------------------- Google Map Place Location-----------------------
+$( document ).on( "click", "#update_<?php echo $order_row['id']; ?>", function(e) {
+
+  var order_id="<?php echo $order_row['id']; ?>";
+  var driver_id=$("#driver_name_<?php echo $order_row['id']; ?>").val();
+
+  var order_status_type="<?php echo $order_row['order_status']; ?>";
+
+  if(driver_id=="")
+  {
+    swal({
+      title: "Please Select Driver...",
+      type: "error",
+      confirmButtonClass: "btn-danger",
+      confirmButtonText: "Ok"
+    });
+  }
+  else
+  {
+    if(order_status_type=="Pending")
+    {
+      //-Start----------For Pending Status----------------------
+      $.ajax(
+      {
+        type: "POST",
+        url: '<?php echo base_url();?>order_cntrl/driver_allocate_order',
+        data:{order_id:order_id,driver_id:driver_id},
+
+        success: function(data)
+        {
+          if(data==1)
+          {
+            //--Start-------is confirm allocation-----------------------------------
+            swal(
+            {
+              title: "Are you sure Allocate Order?",
+              text: "Items are not available in your warehouse !",
+              type: "warning",
+              showCancelButton: true,
+              confirmButtonClass: "btn-success",
+              confirmButtonText: "Yes",
+              cancelButtonText: "No",
+              closeOnConfirm: false,
+              closeOnCancel: true
+            },
+            function(isConfirm) 
+            {
+              if (isConfirm) 
+              {
+                $.ajax(
+                {
+                  type: "POST",
+                  url: '<?php echo base_url();?>order_cntrl/driver_allocate_confirm',
+                  data:
+                  {
+                    order_id:order_id,
+                    driver_id:driver_id
+                  },
+                  success: function (data) 
+                  { 
+                    swal(
+                    {
+                      title: "Order Allocate!",
+                      text: "Your order is allocated",
+                      type: "success",
+                      showConfirmButton: false,
+                      timer: 1500
+                    },
+                    function(isConfirm) 
+                    {
+                      location.reload();
+                    });
+                  },
+                  error:function()
+                  {
+                    alert("Error");
+                  }
+                });
+              } 
+            });
+            //--End-------is confirm allocation-----------------------------------
+          }
+          else
+          {
+            swal(
+            {
+              title: "Order allocate to driver successfully!",
+              type: "success",
+              showConfirmButton: false,
+              timer: 1500
+            },
+            function(isConfirm)
+            {
+              location.reload();
+            });
+           } 
+
+         },
+         error:function(data)
+         {
+          alert("error");
+         }
+      });
+      //-End----------For Pending Status----------------------
+    }
+    else if(order_status_type=="Pickup")
+    {
+      //-Start----------For Pickup Status----------------------
+      $.ajax(
+      {
+        type: "POST",
+        url: '<?php echo base_url();?>order_cntrl/allocate_pickup_to_driver_cntrl',
+        data:{order_id:order_id,driver_id:driver_id},
+
+        success: function(data)
+        {
+          swal(
+          {
+            title: "Pickup allocate to driver successfully!",
+            type: "success",
+            showConfirmButton: false,
+            timer: 1500
+          },
+          function(isConfirm)
+          {
+            location.reload();
+          });
+        },
+        error:function(data)
+        {
+          alert("error");
+        }
+      });
+      //-End----------For Pickup Status----------------------
+    }
+  }
+});
+<?php } ?>
+</script> 
+<script type="text/javascript">
+<?php foreach ($order_list as $key => $order_row) { ?> 
+  $( document ).on( "shown.bs.modal", "#view<?php echo $order_row['id']; ?>", function(e) {
+
+  initialize(<?php echo $order_row['id']; ?>);
+});
+
+
+<?php } ?>
+function distance(lat1,lon1,lat2,lon2) 
+{
+  var R = 6371; // km (change this constant to get miles)
+  var dLat = (lat2-lat1) * Math.PI / 180;
+  var dLon = (lon2-lon1) * Math.PI / 180;
+  var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+  Math.cos(lat1 * Math.PI / 180 ) * Math.cos(lat2 * Math.PI / 180 ) *
+  Math.sin(dLon/2) * Math.sin(dLon/2);
+  var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  var d = R * c;
+  if (d>1) return Math.round(d)+"km";
+  else if (d<=1) return Math.round(d*1000)+"m";
+  var start = new google.maps.LatLng(lat1, lng1);
+  var end = new google.maps.LatLng(lat2, lng2);
+  var request = 
+  {
+    origin: start,
+    destination: end,
+    travelMode: google.maps.TravelMode.DRIVING
+  };
+  directionsService.route(request, function (response, status) 
+  {
+    if (status == google.maps.DirectionsStatus.OK) 
+    {
+      directionsDisplay.setDirections(response);
+    }
+  });
+  return d;
+}
+function initialize(id) 
+{
+  var hospital_address=$("#ht_address"+id).val();
+  var driver_address  =$("#dri_address"+id).val();
+  var lat1,lat2,lng1,lng2;
+  var directionsDisplay;
+  var directionsService = new google.maps.DirectionsService(); 
+
+  jQuery.ajax(
+  {
+    type: "GET",
+    dataType: "json",
+    url: "http://maps.googleapis.com/maps/api/geocode/json",
+    data: 
+    {
+      'address': hospital_address,'sensor':false
+    },
+    success: function(data)
+    {
+      if(data.results.length)
+      {
+        $("#lat1_"+id).val(data.results[0].geometry.location.lat);
+        $("#lng1_"+id).val(data.results[0].geometry.location.lng);
+      }
+    }
+  });
+
+  jQuery.ajax(
+  {
+    type: "GET",
+    dataType: "json",
+    url: "http://maps.googleapis.com/maps/api/geocode/json",
+    data: 
+    {
+      'address': driver_address,'sensor':false
+    },
+    success: function(data)
+    {
+      if(data.results.length)
+      {
+        $("#lat2_"+id).val(data.results[0].geometry.location.lat);
+        $("#lng2_"+id).val(data.results[0].geometry.location.lng);
+      }
+    }
+  });
+  
+  setTimeout(
+  
+  function() 
+  {
+    var  lat1=($("#lat1_"+id).val());
+    var lng1=($("#lng1_"+id).val());
+    var  lat2=($("#lat2_"+id).val());
+    var lng2=($("#lng2_"+id).val());
+   
+  
+
+    
+
+
+     
+    var locations = [
+      [ lat1, lng1],
+      [ lat2,lng2]
+     
+    ]; 
+
+     myloc =  new google.maps.LatLng(lat1, lng1);
+    var mapOptions = {
+        zoom: 5,
+        center: myloc,
+        scrollwheel: false,
+        mapTypeId: google.maps.MapTypeId.ROADMAP,
+        styles: [
+  {
+    "elementType": "geometry",
+    "stylers": [
+      {
+        "color": "#f5f5f5"
+      }
+    ]
+  },
+  {
+    "elementType": "labels.icon",
+    "stylers": [
+      {
+        "visibility": "off"
+      }
+    ]
+  },
+  {
+    "elementType": "labels.text.fill",
+    "stylers": [
+      {
+        "color": "#616161"
+      }
+    ]
+  },
+  {
+    "elementType": "labels.text.stroke",
+    "stylers": [
+      {
+        "color": "#f5f5f5"
+      }
+    ]
+  },
+  {
+    "featureType": "administrative.land_parcel",
+    "elementType": "labels.text.fill",
+    "stylers": [
+      {
+        "color": "#bdbdbd"
+      }
+    ]
+  },
+  {
+    "featureType": "poi",
+    "elementType": "geometry",
+    "stylers": [
+      {
+        "color": "#eeeeee"
+      }
+    ]
+  },
+  {
+    "featureType": "poi",
+    "elementType": "labels.text.fill",
+    "stylers": [
+      {
+        "color": "#757575"
+      }
+    ]
+  },
+  {
+    "featureType": "poi.park",
+    "elementType": "geometry",
+    "stylers": [
+      {
+        "color": "#e5e5e5"
+      }
+    ]
+  },
+  {
+    "featureType": "poi.park",
+    "elementType": "labels.text.fill",
+    "stylers": [
+      {
+        "color": "#9e9e9e"
+      }
+    ]
+  },
+  {
+    "featureType": "road",
+    "elementType": "geometry",
+    "stylers": [
+      {
+        "color": "#ffffff"
+      }
+    ]
+  },
+  {
+    "featureType": "road.arterial",
+    "elementType": "labels.text.fill",
+    "stylers": [
+      {
+        "color": "#757575"
+      }
+    ]
+  },
+  {
+    "featureType": "road.highway",
+    "elementType": "geometry",
+    "stylers": [
+      {
+        "color": "#dadada"
+      }
+    ]
+  },
+  {
+    "featureType": "road.highway",
+    "elementType": "labels.text.fill",
+    "stylers": [
+      {
+        "color": "#616161"
+      }
+    ]
+  },
+  {
+    "featureType": "road.local",
+    "elementType": "labels.text.fill",
+    "stylers": [
+      {
+        "color": "#9e9e9e"
+      }
+    ]
+  },
+  {
+    "featureType": "transit.line",
+    "elementType": "geometry",
+    "stylers": [
+      {
+        "color": "#e5e5e5"
+      }
+    ]
+  },
+  {
+    "featureType": "transit.station",
+    "elementType": "geometry",
+    "stylers": [
+      {
+        "color": "#eeeeee"
+      }
+    ]
+  },
+  {
+    "featureType": "water",
+    "elementType": "geometry",
+    "stylers": [
+      {
+        "color": "#c9c9c9"
+      }
+    ]
+  },
+  {
+    "featureType": "water",
+    "elementType": "labels.text.fill",
+    "stylers": [
+      {
+        "color": "#9e9e9e"
+      }
+    ]
+  }
+]
+    };
+    directionsDisplay = new google.maps.DirectionsRenderer();
+    var map = new google.maps.Map(document.getElementById('map-canvas'+id),mapOptions);
+    directionsDisplay.setMap(map);
+    var marker, i;
+    
+    //for (i = 0; i < locations.length; i++) 
+   // {  
+       var markerIcon1 = {
+            url: '<?php echo base_url(); ?>asset/img/hospital.png',
+            scaledSize: new google.maps.Size(30, 30),
+            labelOrigin: new google.maps.Point(10, 40)
+          };
+      marker = new google.maps.Marker({
+        position: new google.maps.LatLng(locations[0][0], locations[0][1]),
+        map: map,
+        icon: markerIcon1,
+      });
+      var markerIcon = {
+            url: '<?php echo base_url(); ?>/asset/img/car.png',
+            scaledSize: new google.maps.Size(30, 30),
+           labelOrigin: new google.maps.Point(20, 40)
+          };
+      marker = new google.maps.Marker({
+        position: new google.maps.LatLng(locations[1][0], locations[1][1]),
+        map: map,
+        icon: markerIcon,
+      });
+    //}
+
+  
+   var distance1=distance(lat1,lng1,lat2,lng2);
+   
+   $("#distance"+id).html(" "+distance1);
+
+    
+    
+
+     }, 1000);
+
+
+}
+//google.maps.event.addDomListener(window, 'load', initialize);
+  
+function submit(name)
+{
+  $("#frm"+name).submit();
+}
+</script> 
+hospital_tbl  ON o.hospital_id=hospital_tbl.id
+asset\js\lib\datatables-net
