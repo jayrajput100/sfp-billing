@@ -27,9 +27,9 @@ $config['APIVersion'] = '98.0';
  * 
  * You may obtain these credentials by logging into the following with your PayPal account: https://www.paypal.com/us/cgi-bin/webscr?cmd=_login-api-run
  */
-$config['APIUsername'] = $config['TestMode'] ? '' : '{APIUsername}';
-$config['APIPassword'] = $config['TestMode'] ? '' : '{APIPassword}';
-$config['APISignature'] = $config['TestMode'] ? '' : '{APISignature}';
+$config['APIUsername'] = $config['TestMode'] ? '' : 'REDACTED';
+$config['APIPassword'] = $config['TestMode'] ? '' : 'REDACTED';
+$config['APISignature'] = $config['TestMode'] ? '' : 'REDACTED';
 
 
 /* ***************** Stripe Keys ***************** */
@@ -38,8 +38,8 @@ $config['APISignature'] = $config['TestMode'] ? '' : '{APISignature}';
  * ------------------ 
  * You may obtain these by visiting account settings link and then API keys at https://dashboard.stripe.com/login
  */
-$config['stripe_secret_key']			= $config['TestMode'] ? '' : '{stripe_secret_key}'; 
-$config['stripe_publishable_key']		= $config['TestMode'] ? '' : '{stripe_publishable_key}'; 
+$config['stripe_secret_key']			= $config['TestMode'] ? '' : 'REDACTED'; 
+$config['stripe_publishable_key']		= $config['TestMode'] ? '' : 'REDACTED'; 
 
 /* End of file payment_gateways.php */
 /* Location: ./sma/config/payment_gateways.php */

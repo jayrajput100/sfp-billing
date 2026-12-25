@@ -37,7 +37,7 @@ class Core {
 	}
 	
 	// Function to write the config file
-	function write_config($domain, $enckey = 'C9J2YnO82a49NPAwy6nXUCh3AiYtTX69') {
+	function write_config($domain, $enckey = 'REDACTED') {
 
 		// Config path
 		$template_path 	= 'config/config.php';

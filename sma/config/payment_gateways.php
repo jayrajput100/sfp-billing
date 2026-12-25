@@ -27,9 +27,9 @@ $config['APIVersion'] = '98.0';
  * 
  * You may obtain these credentials by logging into the following with your PayPal account: https://www.paypal.com/us/cgi-bin/webscr?cmd=_login-api-run
  */
-$config['APIUsername'] = $config['TestMode'] ? '' : 'saleem-facilitator_api1.tecdiary.com';
-$config['APIPassword'] = $config['TestMode'] ? '' : '1405304892';
-$config['APISignature'] = $config['TestMode'] ? '' : 'AFcWxV21C7fd0v3bYYYRCpSSRl31AcvmDmbNIqld1Dh0WjWcXFjJeFOF';
+$config['APIUsername'] = $config['TestMode'] ? '' : 'REDACTED';
+$config['APIPassword'] = $config['TestMode'] ? '' : 'REDACTED';
+$config['APISignature'] = $config['TestMode'] ? '' : 'REDACTED';
 
 
 /* ***************** Stripe Keys ***************** */
@@ -38,8 +38,8 @@ $config['APISignature'] = $config['TestMode'] ? '' : 'AFcWxV21C7fd0v3bYYYRCpSSRl
  * ------------------ 
  * You may obtain these by visiting account settings link and then API keys at https://dashboard.stripe.com/login
  */
-$config['stripe_secret_key']			= $config['TestMode'] ? '' : '[REDACTED]'; 
-$config['stripe_publishable_key']		= $config['TestMode'] ? '' : 'pk_test_beat8SWPORb0OVdF2H77A7uG'; 
+$config['stripe_secret_key']			= $config['TestMode'] ? '' : 'REDACTED'; 
+$config['stripe_publishable_key']		= $config['TestMode'] ? '' : 'REDACTED'; 
 
 /* End of file payment_gateways.php */
 /* Location: ./sma/config/payment_gateways.php */
